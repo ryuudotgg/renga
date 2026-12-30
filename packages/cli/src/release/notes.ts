@@ -4,7 +4,7 @@ import type { ChangelogEntry } from "tegami";
 
 export const packageName = "@renga/cli";
 export const lockstep = ["@renga/cli", "@renga/hub", "@renga/dashboard"] as const;
-export const repoUrl = "https://github.com/ryuudotgg/skills";
+export const repoUrl = "https://github.com/ryuudotgg/renga";
 export const versionBranch = "tegami/version-packages";
 export const changelogPath = "packages/cli/CHANGELOG.md";
 

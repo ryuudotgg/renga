@@ -67,7 +67,7 @@ function skillRow(root: string, directory: string): TableRow {
     [
       {
         type: "link",
-        url: `https://github.com/ryuudotgg/skills/blob/main/${path}`,
+        url: `https://github.com/ryuudotgg/renga/blob/main/${path}`,
         children: [
           {
             ...code(`/${metadata.name}`),

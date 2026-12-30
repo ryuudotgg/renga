@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-repository=https://github.com/ryuudotgg/skills.git
-latest_release=https://github.com/ryuudotgg/skills/releases/latest
+repository=https://github.com/ryuudotgg/renga.git
+latest_release=https://github.com/ryuudotgg/renga/releases/latest
 command_line='curl -fsSL https://renga.ryuu.gg/install | sh'
 bun_version=1.4.4
 staging=

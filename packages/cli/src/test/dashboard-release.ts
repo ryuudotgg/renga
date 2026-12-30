@@ -29,13 +29,13 @@ export async function dashboardRelease(root: string, version: string) {
   ];
 
   writeFileSync(
-    join(stubs, key(`--hostname github.com repos/ryuudotgg/skills/releases/tags/v${version}`)),
+    join(stubs, key(`--hostname github.com repos/ryuudotgg/renga/releases/tags/v${version}`)),
     JSON.stringify({
       tag_name: `v${version}`,
       draft: false,
       prerelease: false,
       published_at: "2026-11-10T00:00:00Z",
-      html_url: `https://github.com/ryuudotgg/skills/releases/tag/v${version}`,
+      html_url: `https://github.com/ryuudotgg/renga/releases/tag/v${version}`,
       assets: listed,
     }),
   );
@@ -49,7 +49,7 @@ export async function dashboardRelease(root: string, version: string) {
       join(
         stubs,
         key(
-          `--hostname github.com --header Accept: application/octet-stream repos/ryuudotgg/skills/releases/assets/${id}`,
+          `--hostname github.com --header Accept: application/octet-stream repos/ryuudotgg/renga/releases/assets/${id}`,
         ),
       ),
     );

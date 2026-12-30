@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://renga.ryuu.gg">Documentation</a>
   ·
-  <a href="https://github.com/ryuudotgg/skills/issues">Issues</a>
+  <a href="https://github.com/ryuudotgg/renga/issues">Issues</a>
 </p>
 
 <p align="center">
@@ -41,7 +41,7 @@ Setup adds planning skills and checks that can stop risky commands. On a new ins
 If setup says the latest release predates this command, install from source with Bun 1.4.0 or newer. Keep the checkout in place.
 
 ```sh
-git clone https://github.com/ryuudotgg/skills && cd skills && ./install.sh
+git clone https://github.com/ryuudotgg/renga && cd renga && ./install.sh
 ```
 
 ### Set up with an agent
@@ -50,7 +50,7 @@ Paste this into your chat. Your agent asks before it runs setup on your computer
 
 ```text
 Set up Renga for me using these instructions.
-https://github.com/ryuudotgg/skills#agent-setup-instructions
+https://github.com/ryuudotgg/renga#agent-setup-instructions
 Explain what will change and wait for my confirmation before you run setup.
 ```
 
@@ -120,7 +120,7 @@ Read the full docs at [renga.ryuu.gg](https://renga.ryuu.gg).
 
 ## 🤝 Contributing
 
-To run the checks or work on the docs site, see [CONTRIBUTING.md](CONTRIBUTING.md). Report bugs on [GitHub Issues](https://github.com/ryuudotgg/skills/issues).
+To run the checks or work on the docs site, see [CONTRIBUTING.md](CONTRIBUTING.md). Report bugs on [GitHub Issues](https://github.com/ryuudotgg/renga/issues).
 
 ## 🔒 Security
 

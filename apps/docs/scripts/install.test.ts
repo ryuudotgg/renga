@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const docs = join(import.meta.dir, "..");
-const github = "https://github.com/ryuudotgg/skills.git";
+const github = "https://github.com/ryuudotgg/renga.git";
 const bunTargets = [
   "darwin-aarch64",
   "darwin-x64",
@@ -149,7 +149,7 @@ function buildStubs() {
       "done",
       'printf \'%s\\n\' "$url" >>"$STATE/curl.log"',
       "case $url in",
-      '  https://github.com/ryuudotgg/skills/releases/latest) [ -f "$STATE/tag" ] || exit 22; echo "https://github.com/ryuudotgg/skills/releases/tag/$(cat "$STATE/tag")" ;;',
+      '  https://github.com/ryuudotgg/renga/releases/latest) [ -f "$STATE/tag" ] || exit 22; echo "https://github.com/ryuudotgg/renga/releases/tag/$(cat "$STATE/tag")" ;;',
       '  https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/*) cp "$STATE/bun.zip" "$out" ;;',
       "  *) exit 6 ;;",
       "esac",

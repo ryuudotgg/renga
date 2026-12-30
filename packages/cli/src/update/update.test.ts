@@ -23,8 +23,9 @@ import { updateLock } from "./release.ts";
 import { runUpdate } from "./update.ts";
 
 const repo = resolve(import.meta.dir, "../../../..");
-const origin = "https://github.com/ryuudotgg/skills.git";
-const url = (tag: string) => `https://github.com/ryuudotgg/skills/releases/tag/${tag}`;
+const origin = "https://github.com/ryuudotgg/renga.git";
+const formerOrigin = "https://github.com/ryuudotgg/skills.git";
+const url = (tag: string) => `https://github.com/ryuudotgg/renga/releases/tag/${tag}`;
 const scratch: string[] = [];
 
 afterEach(() => {
@@ -174,7 +175,7 @@ async function fixture({ unverified, releases, dashboard, ...history }: Spec = {
     if (release !== "missing")
       await writeFixture(
         stubs,
-        `api_--hostname_github.com_repos_ryuudotgg_skills_releases_tags_${tag}`,
+        `api_--hostname_github.com_repos_ryuudotgg_renga_releases_tags_${tag}`,
         JSON.stringify({
           tag_name: tag,
           draft: false,
@@ -188,7 +189,7 @@ async function fixture({ unverified, releases, dashboard, ...history }: Spec = {
 
     await writeFixture(
       stubs,
-      `api_--hostname_github.com_repos_ryuudotgg_skills_commits_${sha}`,
+      `api_--hostname_github.com_repos_ryuudotgg_renga_commits_${sha}`,
       JSON.stringify({
         sha,
         commit: { verification: { verified: !unverified?.includes(tag) } },
@@ -288,6 +289,17 @@ test("checks, applies once, then reports current", async () => {
   expect(fx.installs()).toBe("deps 1.1.0\n1.1.0 0 notty\n");
 });
 
+test("a checkout cloned under the former name still updates", async () => {
+  const fx = await fixture();
+  const bare = join(fx.root, "origin.git");
+  await fixtureGit(fx.clone, ["remote", "set-url", "origin", formerOrigin]);
+  await fixtureGit(fx.clone, ["config", `url.${bare}.insteadOf`, formerOrigin]);
+
+  const applied = await fx.update();
+  expect(applied).toMatchObject({ code: 0, out: `updated v1.0.0 -> v1.1.0 ${url("v1.1.0")}\n` });
+  expect(await fx.head()).toBe(fx.shas["v1.1.0"]!);
+});
+
 test("a tracked file rewritten with the same content still fast forwards", async () => {
   const fx = await fixture();
   const manifest = join(fx.clone, "package.json");
@@ -380,23 +392,18 @@ const refusals: [
         "set-url",
         "--add",
         "origin",
-        "https://github.com/someone/skills.git",
+        "https://github.com/someone/renga.git",
       ]),
     {},
-    "origin is not ryuudotgg/skills",
+    "origin is not ryuudotgg/renga",
   ],
   [
     "another repository",
     {},
     (fx) =>
-      fixtureGit(fx.clone, [
-        "remote",
-        "set-url",
-        "origin",
-        "https://github.com/someone/skills.git",
-      ]),
+      fixtureGit(fx.clone, ["remote", "set-url", "origin", "https://github.com/someone/renga.git"]),
     {},
-    "origin is not ryuudotgg/skills",
+    "origin is not ryuudotgg/renga",
   ],
   ["a release off main", { offMain: "v1.1.0" }, async () => {}, {}, "v1.1.0 is not on origin main"],
   [

@@ -26,7 +26,7 @@ T3 Code uses native children or delegates. Antigravity requires T3. Standalone C
 
 ## In Practice
 
-- `/interrogate`, `/how`, `/architect` and `/blast-radius` use [the panel rule](https://github.com/ryuudotgg/skills/blob/main/skills/playbook/references/roles.md#panels) to choose fresh readers across approved model families. If no reader reports, the lead works directly and explains why.
+- `/interrogate`, `/how`, `/architect` and `/blast-radius` use [the panel rule](https://github.com/ryuudotgg/renga/blob/main/skills/playbook/references/roles.md#panels) to choose fresh readers across approved model families. If no reader reports, the lead works directly and explains why.
 - `AGENT_RULES` enforces the [rule groups](/delivery/deny-rules) in Claude Code, Codex and OpenCode: the installer writes them into each tool's own config. Cursor and Copilot get none, and a Codex prefix rule cannot express every entry, so put the same rules in your `AGENTS.md` for those.
 - prs mode and the reviewer extensions are skill text plus CLI commands that call `git` and `gh`, so they run in any tool. Claude Code, Codex and OpenCode also get the [commit guard](/hooks/commit-guard), [comment guard](/hooks/no-comments), [dash guard](/hooks/no-em-dash), [session brief](/hooks/session-brief) and [reply guard](/hooks/reply-guard). OpenCode runs those through its plugin, not hook config.
 - The installer creates a skills directory for the tools known to read one and links into the rest only where a directory already exists. [Other Tools](/agents/other-tools#skills-directories) has the rule and the overrides.

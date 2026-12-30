@@ -1,8 +1,8 @@
 import { semver } from "bun";
 import { dirname, join } from "node:path";
 
-export const trustedRepository = "ryuudotgg/skills";
-const renamedRepository = "ryuudotgg/renga";
+export const trustedRepository = "ryuudotgg/renga";
+const formerRepository = "ryuudotgg/skills";
 
 export type Tag = { tag: string; version: string; sha: string };
 export type Advertisement = { defaultBranch: string; tags: readonly Tag[] };
@@ -73,7 +73,7 @@ export function releaseProblem(tag: string, json: string): string | undefined {
   if (typeof field(json, ["published_at"]) !== "string") return `${tag} release is not published`;
 
   const url = field(json, ["html_url"]);
-  if (url !== releaseUrl(tag) && url !== releaseUrl(tag, renamedRepository))
+  if (url !== releaseUrl(tag) && url !== releaseUrl(tag, formerRepository))
     return `${tag} release is not at ${releaseUrl(tag)}`;
 
   return undefined;

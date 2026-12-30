@@ -7,7 +7,7 @@ A plan carries intent and acceptance criteria, never a snapshot of current code.
 
 ## Intent and Acceptance
 
-This snippet illustrates the shape. The [plan file template](https://github.com/ryuudotgg/skills/blob/main/skills/plans/SKILL.md#plan-file-template) states the full format.
+This snippet illustrates the shape. The [plan file template](https://github.com/ryuudotgg/renga/blob/main/skills/plans/SKILL.md#plan-file-template) states the full format.
 
 ```markdown
 ---
@@ -59,7 +59,7 @@ Plans live in `~/Plans` by default. Set [`PLANS_DIR`](/reference/configuration) 
 
 <PlansLayout />
 
-`index.tsv` holds status, not the plan's story. See the [index.tsv schema](https://github.com/ryuudotgg/skills/blob/main/skills/plans/SKILL.md#indextsv-schema) for its fields. A REVIEW row still holds its dependents until the PR merges. The next `/plans do` recognizes a merged blocker even before you close its row.
+`index.tsv` holds status, not the plan's story. See the [index.tsv schema](https://github.com/ryuudotgg/renga/blob/main/skills/plans/SKILL.md#indextsv-schema) for its fields. A REVIEW row still holds its dependents until the PR merges. The next `/plans do` recognizes a merged blocker even before you close its row.
 
 Inside a git repository a checkout finds its project in four steps, and the first that answers wins. A name answers when it matches a project directory, ignoring ASCII case.
 

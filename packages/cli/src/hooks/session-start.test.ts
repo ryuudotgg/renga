@@ -454,7 +454,7 @@ describe("SessionBrief case ledger", () => {
 });
 
 describe("update notice", () => {
-  const out = "https://github.com/ryuudotgg/skills/releases/tag/v9.9.9";
+  const out = "https://github.com/ryuudotgg/renga/releases/tag/v9.9.9";
   let state: string;
   let calls: string;
 

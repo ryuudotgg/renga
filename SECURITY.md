@@ -6,7 +6,7 @@ If you find a security vulnerability in Renga, report it privately. Do not open 
 
 Report it in one of two ways:
 
-- Open a private advisory on [GitHub](https://github.com/ryuudotgg/skills/security/advisories/new).
+- Open a private advisory on [GitHub](https://github.com/ryuudotgg/renga/security/advisories/new).
 - Email [security@ryuu.gg](mailto:security@ryuu.gg).
 
 ## What to Include
@@ -39,7 +39,7 @@ This policy covers everything this repository ships:
 
 ## Security Updates
 
-Each fix is announced in a [GitHub security advisory](https://github.com/ryuudotgg/skills/security/advisories) on this repository and in the release notes of the version that ships it.
+Each fix is announced in a [GitHub security advisory](https://github.com/ryuudotgg/renga/security/advisories) on this repository and in the release notes of the version that ships it.
 
 ## Acknowledgments
 
