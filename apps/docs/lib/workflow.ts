@@ -65,7 +65,7 @@ function playbooks(root: string): List {
             children: [
               {
                 type: "link",
-                url: `https://github.com/ryuudotgg/skills/blob/main/skills/playbook/${relativePath}`,
+                url: `https://github.com/ryuudotgg/renga/blob/main/skills/playbook/${relativePath}`,
                 children: [text(name)],
               },
               ...inlineCode(`. ${description}`, path, bullet),

@@ -5,7 +5,7 @@ description: "Turn on review bots for pull requests and tune their settings."
 
 A reviewer extension runs inside each review fix round in [prs mode](/delivery#prs-mode), one per review bot. `greptile`, `coderabbit` and `macroscope` ship today. Turn one on with `./install.sh --with greptile`, or list it on the `WITH` line of `renga.conf`, as [Turn Them On](/delivery#turn-them-on) shows.
 
-Each extension reads its bot's result on the PR and says one of four things: the PR is done, it needs fixes, it needs a re-review within the budget, or it goes back to you. Each reviewer's [role](#roles) decides whether that answer can hold the PR. [reviewers.md](https://github.com/ryuudotgg/skills/blob/main/skills/playbook/references/reviewers.md) states the full rules, and any extension that ships a `reviewer.conf` follows them.
+Each extension reads its bot's result on the PR and says one of four things: the PR is done, it needs fixes, it needs a re-review within the budget, or it goes back to you. Each reviewer's [role](#roles) decides whether that answer can hold the PR. [reviewers.md](https://github.com/ryuudotgg/renga/blob/main/skills/playbook/references/reviewers.md) states the full rules, and any extension that ships a `reviewer.conf` follows them.
 
 ## Which Bots Run
 

@@ -21,7 +21,7 @@ In T3 Code, [wave threads](/reference/configuration#wave-threads) inherit the st
 renga arms resolve review --facts < facts.json
 ```
 
-These examples use synthetic catalogs dated December 14, 2026. Use only [session facts](https://github.com/ryuudotgg/skills/blob/main/skills/playbook/references/roles.md#session-facts). Keep credentials, config, prompts, and diffs out of the input.
+These examples use synthetic catalogs dated December 14, 2026. Use only [session facts](https://github.com/ryuudotgg/renga/blob/main/skills/playbook/references/roles.md#session-facts). Keep credentials, config, prompts, and diffs out of the input.
 
 ### T3 Code
 
@@ -87,7 +87,7 @@ If Claude alone wrote the change under the GPT lead, set `writers` to `[{"provid
 
 Renga checks permission, availability, access to the change, fresh context, and support for the required effort before ranking readers. It prefers a family outside all writers, first through a different provider. Within one family it prefers another model, then a fresh context on the same model. The reader never inherits the writer's conversation.
 
-[T3 Code](https://github.com/ryuudotgg/skills/blob/main/skills/playbook/references/t3.md) requires default interaction and an `auto` or `full-access` parent. It can use a fresh native child or an enabled delegate with the required model, options, and child permissions. Crossing providers needs explicit host support. T3 cannot apply OpenCode permissions or fall back to a CLI. Antigravity requires T3.
+[T3 Code](https://github.com/ryuudotgg/renga/blob/main/skills/playbook/references/t3.md) requires default interaction and an `auto` or `full-access` parent. It can use a fresh native child or an enabled delegate with the required model, options, and child permissions. Crossing providers needs explicit host support. T3 cannot apply OpenCode permissions or fall back to a CLI. Antigravity requires T3.
 
 ### Standalone with One Family
 
@@ -144,7 +144,7 @@ Run `renga arms resolve review --facts < gateway.json` to compare with your save
 
 The preview's `target`, `effort`, and `launch` describe an assignment. Check `reason` and `excluded` for skipped candidates. A successful preview with `target: null` means no eligible child. A direct pass by the lead counts as no independent review.
 
-At [handback](https://github.com/ryuudotgg/skills/blob/main/skills/playbook/references/roles.md#diff-review), compare the selected model with the actual model, family, access restrictions, and completed findings or clean report. A missing result stays missing. A fresh GPT reader of GPT code counts as a separate read within one family. An `unknown` lineage gives no evidence of a second family.
+At [handback](https://github.com/ryuudotgg/renga/blob/main/skills/playbook/references/roles.md#diff-review), compare the selected model with the actual model, family, access restrictions, and completed findings or clean report. A missing result stays missing. A fresh GPT reader of GPT code counts as a separate read within one family. An `unknown` lineage gives no evidence of a second family.
 
 ### Live Trials
 
@@ -152,14 +152,14 @@ In the December 2026 T3 trials, a GPT Astra lead selected Claude Opus 5.5 and a 
 
 ## Codex Arms
 
-The [Codex tier reference](https://github.com/ryuudotgg/skills/blob/main/skills/playbook/references/codex-arms.md) pairs each model with its reasoning effort. Automatic Astra delegation requires critical work. Choosing Astra as your lead does not make a task critical.
+The [Codex tier reference](https://github.com/ryuudotgg/renga/blob/main/skills/playbook/references/codex-arms.md) pairs each model with its reasoning effort. Automatic Astra delegation requires critical work. Choosing Astra as your lead does not make a task critical.
 
 <CodexTiers />
 
 ## Claude Roles
 
-`agents/` holds the Claude agents only. Judgment, taste, prose, and vague intent go to `fable-judgment`. An eligible `opus-review` agent can take a fresh review seat. `/no-comments` supplies the [comment rubric](https://github.com/ryuudotgg/skills/blob/main/skills/no-comments/references/reader.md) to a fresh reader. Include that rubric and the exact scope when calling `comment-sicko` directly. See [Claude Code](/agents/claude-code) for the full agent list.
+`agents/` holds the Claude agents only. Judgment, taste, prose, and vague intent go to `fable-judgment`. An eligible `opus-review` agent can take a fresh review seat. `/no-comments` supplies the [comment rubric](https://github.com/ryuudotgg/renga/blob/main/skills/no-comments/references/reader.md) to a fresh reader. Include that rubric and the exact scope when calling `comment-sicko` directly. See [Claude Code](/agents/claude-code) for the full agent list.
 
 ## Ad Hoc Routing
 
-The playbook skill sets `disable-model-invocation: true`. This routing reaches a session only when `/plans do` or `/playbook` sends it there. For subagents and Workflows you spawn ad hoc, point `AGENTS.md` or `CLAUDE.md` at the playbook's [Subagents and Codex arms section](https://github.com/ryuudotgg/skills/blob/main/skills/playbook/SKILL.md#subagents-and-codex-arms).
+The playbook skill sets `disable-model-invocation: true`. This routing reaches a session only when `/plans do` or `/playbook` sends it there. For subagents and Workflows you spawn ad hoc, point `AGENTS.md` or `CLAUDE.md` at the playbook's [Subagents and Codex arms section](https://github.com/ryuudotgg/renga/blob/main/skills/playbook/SKILL.md#subagents-and-codex-arms).

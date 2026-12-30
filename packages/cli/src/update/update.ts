@@ -15,10 +15,10 @@ import { tryLock } from "../lock.ts";
 import { describe, read } from "../read.ts";
 import { installDashboard } from "./dashboard.ts";
 import {
+  isReleaseUrl,
   parseAdvertisement,
   pickCandidate,
   readRelease,
-  releaseUrl,
   trustedOrigin,
   trustedRepository,
   updateLine,
@@ -204,7 +204,7 @@ function parseRecord(text: string): UpdateRecord | undefined {
       typeof version === "string" &&
       tag === `v${version}` &&
       commit(sha) &&
-      url === releaseUrl(tag);
+      isReleaseUrl(url, tag);
 
     return valid ? { branch, start, from, release: { tag, version, sha, url } } : undefined;
   } catch {

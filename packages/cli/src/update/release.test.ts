@@ -12,26 +12,26 @@ const a = "a".repeat(40);
 const b = "b".repeat(40);
 const c = "c".repeat(40);
 
-test("trusts only ryuudotgg/skills and its former name on github.com", () => {
+test("trusts only ryuudotgg/renga and its former name on github.com", () => {
   for (const url of [
-    "https://github.com/ryuudotgg/skills",
-    "https://github.com/ryuudotgg/skills.git",
-    "https://github.com/ryuudotgg/skills/",
+    "https://github.com/ryuudotgg/renga",
+    "https://github.com/ryuudotgg/renga.git",
+    "https://github.com/ryuudotgg/renga/",
     "https://github.com/Ryuudotgg/Renga.git",
     "https://github.com/Ryuudotgg/Skills.git",
+    "git@github.com:ryuudotgg/renga.git",
     "git@github.com:ryuudotgg/skills.git",
-    "git@github.com:ryuudotgg/skills.git",
-    "ssh://git@github.com/ryuudotgg/skills",
+    "ssh://git@github.com/ryuudotgg/renga",
   ])
     expect(trustedOrigin(url), url).toBe(true);
 
   for (const url of [
-    "https://github.com/someone/skills.git",
+    "https://github.com/someone/renga.git",
     "https://github.com/ryuudotgg/renga-fork.git",
-    "https://github.com.evil.example/ryuudotgg/skills.git",
-    "https://gitlab.com/ryuudotgg/skills.git",
-    "http://github.com/ryuudotgg/skills.git",
-    "/tmp/skills.git",
+    "https://github.com.evil.example/ryuudotgg/renga.git",
+    "https://gitlab.com/ryuudotgg/renga.git",
+    "http://github.com/ryuudotgg/renga.git",
+    "/tmp/renga.git",
   ])
     expect(trustedOrigin(url), url).toBe(false);
 });
@@ -79,7 +79,7 @@ test("a release must be published and match its tag", () => {
     draft: false,
     prerelease: false,
     published_at: "2026-10-30T00:00:00Z",
-    html_url: "https://github.com/ryuudotgg/skills/releases/tag/v1.1.0",
+    html_url: "https://github.com/ryuudotgg/renga/releases/tag/v1.1.0",
   };
 
   expect(readRelease(tag, JSON.stringify(body))).toEqual({ ...tag, url: body.html_url });
@@ -106,7 +106,7 @@ test("a commit is verified only when GitHub says so for that sha", () => {
   );
 });
 
-test("a release is accepted at the repository's current or renamed address", () => {
+test("a release is accepted at the repository's current or former address", () => {
   const release = (repository: string) =>
     JSON.stringify({
       tag_name: "v2.0.0",
@@ -119,6 +119,6 @@ test("a release is accepted at the repository's current or renamed address", () 
   expect(releaseProblem("v2.0.0", release("ryuudotgg/skills"))).toBeUndefined();
   expect(releaseProblem("v2.0.0", release("ryuudotgg/renga"))).toBeUndefined();
   expect(releaseProblem("v2.0.0", release("someone/renga"))).toBe(
-    "v2.0.0 release is not at https://github.com/ryuudotgg/skills/releases/tag/v2.0.0",
+    "v2.0.0 release is not at https://github.com/ryuudotgg/renga/releases/tag/v2.0.0",
   );
 });

@@ -18,7 +18,7 @@ git -C "$checkout" merge-base --is-ancestor "$old" "$new" || fail "$1 is not an 
 
 bun=$(command -v bun) || fail 'Bun 1.4.0 or newer must be on PATH'
 cache=${BUN_INSTALL_CACHE_DIR:-${HOME-}/.bun/install/cache}
-trusted=https://github.com/ryuudotgg/skills.git
+trusted=https://github.com/ryuudotgg/renga.git
 mkdir -p "/tmp/plans-${PLAN_ID:-verify}"
 root=$(mktemp -d "/tmp/plans-${PLAN_ID:-verify}/update-move.XXXXXX")
 bare=$root/origin.git
@@ -56,8 +56,11 @@ git -C "$clone" -c core.hooksPath=/dev/null reset -q --hard "$old"
 git -C "$clone" remote set-url origin "$trusted"
 git -C "$clone" config "url.$bare.insteadOf" "$trusted"
 
-printf '{"tag_name": "%s", "draft": false, "prerelease": false, "published_at": "2026-11-07T00:00:00Z", "html_url": "https://github.com/ryuudotgg/skills/releases/tag/%s"}\n' "$tag" "$tag" >"$stubs/api_--hostname_github.com_repos_ryuudotgg_skills_releases_tags_$tag"
-printf '{"sha": "%s", "commit": {"verification": {"verified": true}}}\n' "$release" >"$stubs/api_--hostname_github.com_repos_ryuudotgg_skills_commits_$release"
+for name in renga skills; do
+  printf '{"tag_name": "%s", "draft": false, "prerelease": false, "published_at": "2026-11-07T00:00:00Z", "html_url": "https://github.com/ryuudotgg/renga/releases/tag/%s"}\n' "$tag" "$tag" >"$stubs/api_--hostname_github.com_repos_ryuudotgg_${name}_releases_tags_$tag"
+  printf '{"sha": "%s", "commit": {"verification": {"verified": true}}}\n' "$release" >"$stubs/api_--hostname_github.com_repos_ryuudotgg_${name}_commits_$release"
+done
+
 printf 'id\tslug\tstatus\tpri\teffort\tblocked_by\tctx\tbranch\tupdated\tnote\n' >"$root/plans/skills/index.tsv"
 
 run() {

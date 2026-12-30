@@ -142,12 +142,12 @@ describe("notes", () => {
 describe("version PR body", () => {
   const [headsUp, , improved, fixed] = categories;
   const date = new Date("2026-11-20T12:00:00Z");
-  const pull = (pr: number) => `[#${pr}](https://github.com/ryuudotgg/skills/pull/${pr})`;
+  const pull = (pr: number) => `[#${pr}](https://github.com/ryuudotgg/renga/pull/${pr})`;
   const change = (category: Category, title: string, body: string, pr: number) => ({
     category,
     title,
     body,
-    reference: { label: `#${pr}`, url: `https://github.com/ryuudotgg/skills/pull/${pr}` },
+    reference: { label: `#${pr}`, url: `https://github.com/ryuudotgg/renga/pull/${pr}` },
   });
 
   test("is the release section with each change and its text", () => {
@@ -258,17 +258,17 @@ describe("version", () => {
         "",
         "### ✨ New",
         "",
-        "- **Versioned releases** ([#12](https://github.com/ryuudotgg/skills/pull/12))\\",
+        "- **Versioned releases** ([#12](https://github.com/ryuudotgg/renga/pull/12))\\",
         "  Each release gets a tag.",
         "",
         "### 🐛 Fixed",
         "",
-        `- **A fix** ([${fix.slice(0, 7)}](https://github.com/ryuudotgg/skills/commit/${fix}))\\`,
+        `- **A fix** ([${fix.slice(0, 7)}](https://github.com/ryuudotgg/renga/commit/${fix}))\\`,
         "  It works.",
         "",
         "### 🧰 Internal",
         "",
-        "- **Notes in CI** ([#12](https://github.com/ryuudotgg/skills/pull/12))\\",
+        "- **Notes in CI** ([#12](https://github.com/ryuudotgg/renga/pull/12))\\",
         "  CI checks them.",
       ].join("\n"),
     );
@@ -450,7 +450,7 @@ describe("version PR", () => {
     const calls: Call[] = [];
     const fake = async (url: string | URL | Request, init?: RequestInit) => {
       const method = init?.method ?? "GET";
-      const path = String(url).replace("https://api.github.com/repos/ryuudotgg/skills", "");
+      const path = String(url).replace("https://api.github.com/repos/ryuudotgg/renga", "");
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ method, path, body });
 
@@ -483,7 +483,7 @@ describe("version PR", () => {
 
   const options = (fake: typeof fetch) => ({
     cwd: repo,
-    repo: "ryuudotgg/skills",
+    repo: "ryuudotgg/renga",
     token: "token",
     branch: "tegami/version-packages",
     base: "main",
