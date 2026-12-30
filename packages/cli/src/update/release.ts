@@ -63,8 +63,11 @@ function field(json: string, path: readonly string[]): unknown {
   return value;
 }
 
-export const releaseUrl = (tag: string, repository = trustedRepository) =>
+const releaseUrl = (tag: string, repository = trustedRepository) =>
   `https://github.com/${repository}/releases/tag/${tag}`;
+
+export const isReleaseUrl = (url: unknown, tag: string) =>
+  url === releaseUrl(tag) || url === releaseUrl(tag, formerRepository);
 
 export function releaseProblem(tag: string, json: string): string | undefined {
   if (field(json, ["tag_name"]) !== tag) return `${tag} has no release`;
@@ -72,8 +75,7 @@ export function releaseProblem(tag: string, json: string): string | undefined {
   if (field(json, ["prerelease"]) !== false) return `${tag} is a prerelease`;
   if (typeof field(json, ["published_at"]) !== "string") return `${tag} release is not published`;
 
-  const url = field(json, ["html_url"]);
-  if (url !== releaseUrl(tag) && url !== releaseUrl(tag, formerRepository))
+  if (!isReleaseUrl(field(json, ["html_url"]), tag))
     return `${tag} release is not at ${releaseUrl(tag)}`;
 
   return undefined;

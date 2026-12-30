@@ -860,6 +860,25 @@ test("an update killed during its installer finishes on the next run", async () 
   expect(fx.installs()).toBe(settled);
 });
 
+test("a record saved under the former name still finishes its update", async () => {
+  const fx = await fixture();
+
+  const killed = await fx.cli({ UPDATE_INSTALL_KILL: "1.1.0" });
+  expect([killed.code, killed.stdout]).toEqual([1, ""]);
+
+  const former = "https://github.com/ryuudotgg/skills/releases/tag/v1.1.0";
+  const saved = readFileSync(fx.record, "utf8");
+  expect(saved).toContain(url("v1.1.0"));
+  writeFileSync(fx.record, saved.replace(url("v1.1.0"), former));
+
+  expect(await fx.update()).toMatchObject({
+    code: 0,
+    out: `updated v1.0.0 -> v1.1.0 ${former}\n`,
+  });
+
+  expect(existsSync(fx.record)).toBe(false);
+});
+
 test("an update killed during its rollback finishes the rollback on the next run", async () => {
   const fx = await fixture();
 
