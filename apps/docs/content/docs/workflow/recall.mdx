@@ -88,7 +88,7 @@ $ renga recall 缓存 登录
 Demo	005	Outcome	TODO	[登录]后清理[缓存]数据。	Demo/005-cache.md
 ```
 
-Put a space between the words of a query, since `缓存登录` only finds those four characters side by side. When every word is this short, recall reads the entries themselves instead of an index, and the entries that use the words most for their length come first.
+Put a space between the words of a query, since `缓存登录` only finds those four characters side by side. When every word is this short, recall also reads the entries themselves, and those that use the words most for their length come first. An entry that holds them as whole words too ranks above one that only holds them inside a longer run.
 
 ## In /plans new
 

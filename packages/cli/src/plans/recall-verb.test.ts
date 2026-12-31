@@ -384,6 +384,22 @@ test("a short word with an accented letter keeps the whole word rules", async ()
     expect(refs((await recall(env, ...words)).lines)).toEqual(["301"]);
 });
 
+test("a whole word match on a short unspaced word keeps its order and its mark", async () => {
+  const { root, env } = await fixture();
+  entry(root, "301", `${"前".repeat(100)} é猫 ${"word ".repeat(200)}`);
+  entry(root, "302", "é猫 é猫");
+  entry(root, "303", "黑色缓存 and 缓存失效。");
+  entry(root, "304", `缓存 ${"word ".repeat(200)}`);
+
+  for (const word of ["É猫", "e猫"]) {
+    const { lines } = await recall(env, word);
+    expect(refs(lines)).toEqual(["302", "301"]);
+    for (const line of lines) expect(line).toContain("[é猫]");
+  }
+
+  expect(refs((await recall(env, "缓存")).lines)).toEqual(["304", "303"]);
+});
+
 test("a short unspaced word is found in a heading", async () => {
   const { root, env } = await fixture();
   entry(root, "301", "Session notes.", "用户登录流程");

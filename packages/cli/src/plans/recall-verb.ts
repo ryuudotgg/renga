@@ -118,27 +118,8 @@ function isPiece(word: string): boolean {
   return [...word].length < PARTIAL_MINIMUM && UNSPACED.test(word);
 }
 
-function holdsEvery(pieces: string[], from: number): string {
-  return pieces
-    .map((_, at) => {
-      const word = from + 2 * at;
-      return `AND (instr(${TEXT}, lower(?${word})) > 0
-         OR rowid IN (SELECT rowid FROM recall WHERE recall MATCH ?${word + 1}))`;
-    })
-    .join(" ");
-}
-
-function occurrences(pieces: string[], from: number): string {
-  return pieces
-    .map((_, at) => {
-      const word = `?${from + 2 * at}`;
-      return `(length(${TEXT}) - length(replace(${TEXT}, lower(${word}), ''))) / length(${word})`;
-    })
-    .join(" + ");
-}
-
-function bound(pieces: string[]): string[] {
-  return pieces.flatMap((piece) => [piece, phrase(piece)]);
+function holdsEvery(pieces: string): string {
+  return `NOT EXISTS (SELECT 1 FROM json_each(${pieces}) WHERE instr(${TEXT}, lower(value)) = 0)`;
 }
 
 function listed(
@@ -161,7 +142,7 @@ function listed(
          (SELECT owner FROM recall_docs WHERE id = ${table}.rowid) AS owner
        FROM ${table} WHERE ${table} MATCH ?1 AND (?2 IS NULL OR project = ?2)
          AND (?3 IS NULL OR rowid IN (SELECT rowid FROM recall WHERE recall MATCH ?3))
-         ${holdsEvery(pieces, 5)}
+         AND ${holdsEvery("?5")}
        ORDER BY bm25(${table}), recorded DESC, project, ref, path, section, body LIMIT ?4`,
     )
     .all(
@@ -169,7 +150,7 @@ function listed(
       project ?? null,
       short.length === 0 ? null : short.map(phrase).join(" "),
       depth,
-      ...bound(pieces),
+      JSON.stringify(pieces),
     ) as Listed[];
 }
 
@@ -178,11 +159,14 @@ function scanned(store: Store, pieces: string[], depth: number, project?: string
     .query(
       `SELECT rowid AS id, project, ref, slug, section, path, recorded, body AS snippet,
          (SELECT owner FROM recall_docs WHERE id = recall.rowid) AS owner
-       FROM recall WHERE (?1 IS NULL OR project = ?1) ${holdsEvery(pieces, 3)}
-       ORDER BY (${occurrences(pieces, 3)}) / (length(${TEXT}) + ${LENGTH_NORM}.0) DESC,
-         recorded DESC, project, ref, path, section, body LIMIT ?2`,
+       FROM recall WHERE ${holdsEvery("?1")} AND (?2 IS NULL OR project = ?2)
+       ORDER BY (
+           SELECT sum((length(${TEXT}) - length(replace(${TEXT}, lower(value), ''))) / length(value))
+           FROM json_each(?1)
+         ) / (length(${TEXT}) + ${LENGTH_NORM}.0) DESC,
+         recorded DESC, project, ref, path, section, body LIMIT ?3`,
     )
-    .all(project ?? null, depth, ...bound(pieces)) as Listed[];
+    .all(JSON.stringify(pieces), project ?? null, depth) as Listed[];
 
   const pattern = anyOf(pieces);
   return found.map((entry) => ({ ...entry, snippet: excerpt(entry.snippet, pattern) }));
@@ -254,14 +238,15 @@ export function searchRecall(
 
   const pieces = words.filter(isPiece);
   const rest = words.filter((word) => !isPiece(word));
-  const scan = pieces.length > 0 && !rest.some((word) => SEARCHABLE.test(word));
+  const indexed = rest.some((word) => SEARCHABLE.test(word));
 
   return store.db
     .transaction(() => {
       const world = { rows: projectedRows(store), issues: storedIssues(store) };
-      const lists = scan
-        ? [scanned(store, pieces, depth, project)]
-        : INDEXES.map((index) => listed(store, index, rest, pieces, depth, project));
+      const lists = INDEXES.map((index) => listed(store, index, words, [], depth, project));
+      if (pieces.length > 0 && indexed)
+        for (const index of INDEXES) lists.push(listed(store, index, rest, pieces, depth, project));
+      else if (pieces.length > 0) lists.push(scanned(store, pieces, depth, project));
 
       return fuse(lists).map((hit) => ({
         project: hit.project,
