@@ -5,7 +5,7 @@ description: "Checks the agent's final reply for dashes, filler and labels, and 
 
 `renga hook stop` runs on `Stop`. It reads the final reply from `last_assistant_message` and blocks on the tells a regex can catch, outside code fences, inline code and URLs:
 
-- an em dash, an en dash, or a hyphen used as a dash with a space on each side,
+- an em dash, an en dash, or a hyphen used as a dash with a space on each side, unless the line is mostly in a [non-Latin script](/hooks/no-em-dash#when-it-stays-silent) or `AGENT_DASHES=allow` is [set](/reference/configuration#dashes),
 - chatbot filler ("Let me know if", "It's worth noting"),
 - a bold label followed by a colon.
 

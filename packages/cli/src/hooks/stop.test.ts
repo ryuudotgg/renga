@@ -91,6 +91,37 @@ describe("ReplyGuard", () => {
     expect(stop("The key moved - one switch drives both.")).toContain("dash");
   });
 
+  test.each([
+    ["Russian", "Готово. Причина простая \u2014 кэш не сбрасывался."],
+    ["Russian after a Latin name", "React \u2014 это библиотека."],
+    ["Russian with a hyphen", "Причина простая - кэш не сбрасывался."],
+    ["Chinese", "已修复。原因很简单\u2014\u2014缓存没有清除。"],
+    ["Chinese beside Latin names", "已升级 TanStack Query\u2014\u2014缓存正常。"],
+  ])("a dash in %s passes", (_name, message) => {
+    expect(stop(message)).toBeUndefined();
+  });
+
+  test.each([
+    ["an English line beside a Russian one", "Кэш не сбрасывался.\nThe key moved \u2014 it works."],
+    ["an English line with a Greek symbol", "The value of \u03b1 \u2014 the learning rate."],
+    ["German", "Erledigt \u2013 der Cache wurde nicht geleert."],
+  ])("a dash in %s blocks", (_name, message) => {
+    expect(stop(message)).toContain("dash");
+  });
+
+  test("AGENT_DASHES=allow lifts only the dash check", () => {
+    const conf = join(scratch, "renga.conf");
+    const reply = (last_assistant_message: string) =>
+      check({ scratchpad_dir: scratch, last_assistant_message }, { RENGA_CONF: conf });
+
+    put(conf, "DELIVERY=prs\nAGENT_DASHES=allow\n");
+    expect(reply("Erledigt \u2013 der Cache - wurde geleert.")).toBeUndefined();
+    expect(reply("Great question! It moved \u2014 done.")).toContain("Great question");
+
+    put(conf, "DELIVERY=prs\nAGENT_DASHES=yes\n");
+    expect(reply("Erledigt \u2013 der Cache wurde geleert.")).toContain("dash");
+  });
+
   test("test_list_bullets_are_not_dashes", () => {
     expect(stop("Changes:\n- moved the key\n- added a row\n")).toBeUndefined();
   });

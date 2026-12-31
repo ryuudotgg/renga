@@ -354,6 +354,16 @@ test("the audit digest, resume and sweep keys are no reviewer's to claim", async
   expect(result.stderr).toBe("");
 });
 
+test("the dash key is no reviewer's to claim", async () => {
+  const value = setup();
+  writeFileSync(value.conf, "DELIVERY=prs\nWITH=greptile\nAGENT_DASHES=allow\n");
+
+  const result = await runSettings(["greptile"], value.deps);
+
+  expect(result.stdout).toBe(defaults);
+  expect(result.stderr).toBe("");
+});
+
 test("fast mode keys are no reviewer's to claim", async () => {
   const value = setup();
   writeFileSync(

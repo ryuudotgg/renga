@@ -76,6 +76,21 @@ CLAUDE_FAST_MODE=yes
 | `CODEX_FAST_MODE`  | Runs every Codex arm on the `priority` service tier, through the Codex CLI or a harness such as T3 Code. With `no`, arms pin the `default` tier, since some models default to `priority`.                              |
 | `CLAUDE_FAST_MODE` | Runs a Claude arm in fast mode when a harness can, such as T3 Code's `delegate_task` for a model that lists a `fastMode` option. The Task tool has no switch for it, so a Task subagent runs however the session runs. |
 
+## Dashes
+
+Renga blocks em dashes, en dashes and hyphens used as dashes, since in English they are a common sign of AI writing. A line mostly in a non-Latin script, such as Russian or Chinese, is never blocked. If you write in a language like German, French or Spanish, where dashes are normal punctuation, allow them with one line in `renga.conf`:
+
+```
+AGENT_DASHES=allow
+```
+
+| Value                    | What it does                                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `allow`                  | Turns off the dash checks in replies and edited files, and tells each new session that the skills' dash rules do not apply. |
+| unset or any other value | Blocks dashes.                                                                                                              |
+
+It covers the whole machine, English text included. The hooks read it on each check, so replies and edits follow it at once, and the skills follow it from the next session. The comment, filler and bold label checks stay on. When the key is set more than once, the last line counts. Codex writers that Renga briefs still avoid dashes, since their instructions are fixed text.
+
 ## Wave Threads
 
 `/plans wave` starts one thread per ready plan in T3 Code. Two optional lines in `renga.conf` pick the model and effort those threads run at. Without them, each thread runs at the model and effort of the thread that started the wave. `renga plans wave <Project>` prints the values they resolve to and writes nothing, with a note for a bad or repeated line.

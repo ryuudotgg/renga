@@ -133,6 +133,13 @@ describe("SessionBrief case ledger", () => {
     );
   });
 
+  test("allowed dashes follow the delivery line", async () => {
+    expect((await context("DELIVERY=prs\nAGENT_DASHES=allow\n")).split("\n").slice(0, 2)).toEqual([
+      "Delivery: prs",
+      "Dashes: allowed, so no Renga rule against dashes applies.",
+    ]);
+  });
+
   test("test_outside_git_is_only_the_delivery_line", async () => {
     const outside = join(temporary, "outside");
     await mkdir(outside);

@@ -1830,6 +1830,29 @@ describe("CodexPayloads", () => {
   });
 });
 
+describe("DashGuard", () => {
+  test("a file reports only the dashes outside non-Latin lines", () => {
+    const russian = "Причина простая \u2014 кэш не сбрасывался.\n";
+    expect(on_disk("Write", "ru.md", russian)).toBeUndefined();
+
+    const mixed = on_disk("Write", "mixed.md", `${russian}\nPages 3\u20135 cover the cache.\n`);
+    expect(mixed).toContain("mixed.md contains an en dash (U+2013) (line 3).");
+  });
+
+  test("AGENT_DASHES=allow keeps the comment check", () => {
+    const directory = temporary();
+    const conf = join(directory, "renga.conf");
+    put(conf, "AGENT_DASHES=allow\n");
+
+    const path = join(directory, "a.py");
+    const content = "# narration \u2014 here\n";
+    put(path, content);
+
+    const reason = check(write("Write", path, { content }), { RENGA_CONF: conf });
+    expect(reason).toStartWith("1 comment line added:");
+  });
+});
+
 describe("PostToolUse parity", () => {
   test("both findings print dash first with one blank line", async () => {
     const path = join(temporary(), "a.py");

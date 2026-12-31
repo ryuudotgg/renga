@@ -25,7 +25,7 @@ Outside class 1 a probe beats the ask, handing the human a result to react to in
 - Parallel fan-out → the **figure-it-out** skill. Bakeoffs → the **architect** skill. Contested design → the **interrogate** skill. Nontrivial multi-step → the throughput checkpoint (Feature step 3).
 - Any prose surface, your reply included → the **unslop** skill and Writing the reply. A SKILL.md is written directly against the frontmatter schema, not generated.
 - Docs, RFCs, readmes, PR descriptions, commit messages → the **technical-writing** skill.
-- Before handing back → the **no-comments** skill (XS and S fast path rows use the two comment hooks instead), then check: no comment restating the code, no dash as punctuation, no AI sounding copy, a blank line between the steps of a function body.
+- Before handing back → the **no-comments** skill (XS and S fast path rows use the two comment hooks instead), then check: no comment restating the code, no dash that unslop rule 13 bans, no AI sounding copy, a blank line between the steps of a function body.
 - Any browser-rendered surface → `references/ui-design.md` before designing and at verification, and drive the surface live through a browser MCP. Reproduce bugs yourself, bar the Bug fix step 1 exception.
 - PR status ("check on PR X", "anything outstanding on X") → the Babysit playbook, never on merely opening a PR, except when a prs handback starts it per `references/delivery.md` Owners in prs mode. Declare its mode before polling. Its step 1 owns the request-to-mode mapping.
 - A review bot or agentic security review commented on the PR → skeptical posture. Triage fix, dismiss or ask per `references/review-triage.md`. Draft the reply for the operator, per `references/delivery.md`, or, for a reviewer thread under an active reviewer extension (Greptile's, say), let it post the reply per `references/reviewers.md`.
@@ -100,7 +100,7 @@ Outside role decisions and T3, with `claude=yes`, use harness delegation for a C
 
 ## Writing the reply
 
-Write it clean as you draft it. The cleanup pass afterward has been measured to fail. Dashes are banned as punctuation, and two cases keep recurring. A file-list bullet joined to its description by a dash becomes a sentence ("`main.js` owns persistence and the IPC handlers"). A bold header joined by a dash becomes its own sentence ("**Verification.** End to end via CDP").
+Write it clean as you draft it. The cleanup pass afterward has been measured to fail. Dashes are banned as punctuation, outside the exceptions in unslop rule 13, and two cases keep recurring. A file-list bullet joined to its description by a dash becomes a sentence ("`main.js` owns persistence and the IPC handlers"). A bold header joined by a dash becomes its own sentence ("**Verification.** End to end via CDP").
 
 The operator reads the diff, so name a change and stop. Explain a choice only where a real alternative existed, in one sentence. Every section the playbook's reply names stays, each as short as its content.
 
