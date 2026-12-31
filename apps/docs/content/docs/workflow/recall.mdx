@@ -77,7 +77,18 @@ $ renga recall recordRev
 Demo	004	Outcome	TODO	Calls [recordRev]ision after plans.db opens; set-row stays.	Demo/004-ident.md
 ```
 
-The partial index needs three characters, so it skips words shorter than that, and those words still have to appear as whole words in every hit. Recall searches both indexes on every query and merges the two lists. An entry both find ranks above one only a single index finds, and the snippet comes from word search whenever that matched.
+The partial index needs three characters, so it skips words shorter than that, and those words still have to appear as whole words in every hit. Short words in [scripts without spaces](#scripts-without-spaces) are the exception. Recall searches both indexes and merges the two lists. An entry both find ranks above one only a single index finds, and the snippet comes from word search whenever that matched.
+
+## Scripts Without Spaces
+
+Chinese, Japanese, Thai, Lao, Khmer and Burmese run words together, and Korean attaches particles to them, so a word there is rarely a whole word to an index. Recall finds a word of one or two characters in these scripts anywhere in the text, inside a longer run too.
+
+```sh
+$ renga recall 缓存 登录
+Demo	005	Outcome	TODO	[登录]后清理[缓存]数据。	Demo/005-cache.md
+```
+
+Put a space between the words of a query, since `缓存登录` only finds those four characters side by side. When every word is this short, recall also reads the entries themselves, and those that use the words most for their length come first. An entry that holds them as whole words too ranks above one that only holds them inside a longer run.
 
 ## In /plans new
 

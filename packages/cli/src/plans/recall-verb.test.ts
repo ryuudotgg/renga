@@ -314,6 +314,122 @@ test("a short word stays required when the partial index searches only the long 
   ]);
 });
 
+function entry(root: string, id: string, body: string, heading = "Outcome"): void {
+  writeFileSync(
+    join(root, "Demo", `${id}-entry.md`),
+    `---\nid: ${id}\nslug: entry\nproject: Demo\n---\n\n## ${heading}\n\n${body}\n`,
+  );
+}
+
+test.each([
+  ["Chinese", "缓存", "登录后清理缓存数据。", "登录后清理[缓存]数据。"],
+  ["one character", "税", "计算含税价格。", "计算含[税]价格。"],
+  ["Japanese", "削除", "古い行を削除する。", "古い行を[削除]する。"],
+  ["Korean", "캐시", "오래된 캐시를 지운다.", "오래된 [캐시]를 지운다."],
+  ["Thai", "ไฟ", "ปิดไฟล์เก่า", "ปิด[ไฟ]ล์เก่า"],
+  ["a Latin letter", "t恤", "新款T恤上架。", "新款[T恤]上架。"],
+])("a short word inside unspaced text is found: %s", async (_, word, body, snippet) => {
+  const { root, env } = await fixture();
+  entry(root, "301", body);
+
+  expect((await recall(env, word)).lines).toEqual([
+    `Demo\t301\tOutcome\t-\t${snippet}\tDemo/301-entry.md`,
+  ]);
+});
+
+test("every short word of an unspaced query is required", async () => {
+  const { root, env } = await fixture();
+  entry(root, "301", "登录后清理缓存数据。");
+  entry(root, "302", "登录页面改版。");
+
+  expect((await recall(env, "缓存", "登录")).lines).toEqual([
+    "Demo\t301\tOutcome\t-\t[登录]后清理[缓存]数据。\tDemo/301-entry.md",
+  ]);
+
+  expect(refs((await recall(env, "缓存", "&", "登录")).lines)).toEqual(["301"]);
+  expect((await recall(env, "缓存", "支付")).lines).toEqual([]);
+  expect(refs((await recall(env, "登录", "--project", "demo")).lines).sort()).toEqual([
+    "301",
+    "302",
+  ]);
+});
+
+test("a short unspaced word joins word forms, fragments and short words", async () => {
+  const { root, env } = await fixture();
+  entry(root, "301", "清理缓存数据 with recordRevision and each db revision.");
+  entry(root, "302", "登录页面 with recordRevision and each db revision.");
+
+  const both = "清理[缓存]数据 with recordRevision and each db [revision].";
+  expect((await recall(env, "缓存", "revisions")).lines).toEqual([
+    `Demo\t301\tOutcome\t-\t${both}\tDemo/301-entry.md`,
+  ]);
+
+  for (const words of [
+    ["recordRev", "缓存"],
+    ["缓存", "db"],
+    ["清理缓存", "数据"],
+  ])
+    expect(refs((await recall(env, ...words)).lines)).toEqual(["301"]);
+});
+
+test("a short word with an accented letter keeps the whole word rules", async () => {
+  const { root, env } = await fixture();
+  entry(root, "301", "Revision of é猫 tags.");
+
+  expect((await recall(env, "É猫")).lines).toEqual([
+    "Demo\t301\tOutcome\t-\tRevision of [é猫] tags.\tDemo/301-entry.md",
+  ]);
+
+  for (const words of [["e猫"], ["É猫", "revisions"], ["evisio", "É猫"]])
+    expect(refs((await recall(env, ...words)).lines)).toEqual(["301"]);
+});
+
+test("a whole word match on a short unspaced word keeps its order and its mark", async () => {
+  const { root, env } = await fixture();
+  entry(root, "301", `${"前".repeat(100)} é猫 ${"word ".repeat(200)}`);
+  entry(root, "302", "é猫 é猫");
+  entry(root, "303", "黑色缓存 and 缓存失效。");
+  entry(root, "304", `缓存 ${"word ".repeat(200)}`);
+
+  for (const word of ["É猫", "e猫"]) {
+    const { lines } = await recall(env, word);
+    expect(refs(lines)).toEqual(["302", "301"]);
+    for (const line of lines) expect(line).toContain("[é猫]");
+  }
+
+  expect(refs((await recall(env, "缓存")).lines)).toEqual(["304", "303"]);
+});
+
+test("a short unspaced word is found in a heading", async () => {
+  const { root, env } = await fixture();
+  entry(root, "301", "Session notes.", "用户登录流程");
+
+  expect((await recall(env, "登录")).lines).toEqual([
+    "Demo\t301\t用户登录流程\t-\tSession notes.\tDemo/301-entry.md",
+  ]);
+});
+
+test("short unspaced words rank dense entries first and cut a long one around the match", async () => {
+  const { root, env } = await fixture();
+  entry(root, "301", `${"前".repeat(400)}缓存${"后".repeat(400)}`);
+  entry(root, "302", "缓存失效时重建缓存。");
+
+  const { lines } = await recall(env, "缓存");
+  expect(refs(lines)).toEqual(["302", "301"]);
+  expect(lines[1]!.split("\t")[4]).toBe(`...${"前".repeat(16)}[缓存]${"后".repeat(46)}...`);
+});
+
+test("a query of symbols alone finds nothing", async () => {
+  const { env } = await fixture();
+  for (const words of [["&"], ["-", "&"]]) expect((await recall(env, ...words)).lines).toEqual([]);
+});
+
+test("a short Latin word still matches whole words alone", async () => {
+  const { env } = await fixture();
+  expect((await recall(env, "la")).lines).toEqual([]);
+  expect((await recall(env, "db", "la")).lines).toEqual([]);
+});
+
 test("a directory that cannot be listed refuses instead of reading as empty", async () => {
   const { root, env } = await fixture();
   const done = join(root, "Demo", "done");
