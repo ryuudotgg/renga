@@ -11,6 +11,7 @@ import { recentTrail, storedIssues, type Store } from "../plans/store.ts";
 import { gitOutput, learnProject } from "../project.ts";
 import type { Context } from "../registry.ts";
 import { recordUpdate, sessionNotice } from "../update/notice.ts";
+import { dashesAllowed } from "./dashes.ts";
 import { machineLine } from "./machine-refresh.ts";
 
 const STDIN_WAIT_MS = 1000;
@@ -91,6 +92,9 @@ async function collect(lines: string[], ctx: Context): Promise<void> {
   lines.push(
     `Delivery: ${delivery.mode}${delivery.active.length ? `, with ${delivery.active.join(" ")}` : ""}${delivery.notes.length ? ` (${delivery.notes.join("; ")})` : ""}`,
   );
+
+  if (dashesAllowed(process.env))
+    lines.push("Dashes: allowed, so no Renga rule against dashes applies.");
 
   const plansDir = resolvePlansDir();
   const hasPlans = exists(plansDir);

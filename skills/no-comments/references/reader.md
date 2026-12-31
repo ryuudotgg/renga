@@ -52,4 +52,4 @@ Otherwise report one line per finding, most severe first.
 
 Then a count. Nothing else. No preamble, no encouragement, no summary of your process.
 
-Write no code comments of your own. No em dashes, no en dashes, no hyphen used as a dash in your report.
+Write no code comments of your own. No em dashes, no en dashes, no hyphen used as a dash in your report, unless your brief says `Dashes: allowed` or the text is in a non-Latin script.

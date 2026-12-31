@@ -12,6 +12,8 @@ In Codex the edit arrives as an `apply_patch` call, either the tool or a shell c
 - The file is not one it reads. It checks `.md`, `.ts`, `.tsx`, `.js`, `.jsx`, `.css`, `.json`, `.sh`, `.py` and `.html` only.
 - The path matches `AGENT_HOOKS_SKIP` ([Configuration](/reference/configuration#hooks-and-skills)).
 - The dash sits in a fenced block, in inline code or in a URL.
+- The line is mostly in a non-Latin script, such as Russian, Chinese or Arabic: it has more letters outside the Latin alphabet than Latin words.
+- `AGENT_DASHES=allow` is set in `renga.conf` ([Configuration](/reference/configuration#dashes)).
 - `AGENT_HOOKS=0` is set.
 
 <Accordions>

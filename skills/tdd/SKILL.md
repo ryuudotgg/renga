@@ -36,7 +36,7 @@ Prefer no new test over a bad test. A bad test is one that mostly tests mocks, e
 - If the bug exposes a broader class of failures, first land the focused regression path, then judge each sibling case by the **make-each-test-earn-its-place** principle skill.
 - Run tests against whatever the project already has running. Never kill, restart or hijack a process, server or database you did not start in this session. If one is in the way, say so and ask.
 - Leave the test and the fix unstaged on the `feat/*` branch for the handback, the playbook skill's `playbooks/handing-back.md`; who stages, commits, pushes and posts is stated once, in the playbook skill's `references/delivery.md`.
-- No code comments in the test or the fix. No em dashes, no en dashes, no hyphen used as a dash.
+- No code comments in the test or the fix. No em dashes, no en dashes, no hyphen used as a dash, outside the exceptions in unslop rule 13.
 
 ## Final Response
 

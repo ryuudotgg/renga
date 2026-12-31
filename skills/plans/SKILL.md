@@ -19,7 +19,7 @@ The backlog the operator addresses by name across sessions. The plans directory 
 - Never kill, restart or hijack a process, server or database you did not start in this session. If one is in the way, say so and ask. The one exception is `renga reap`, which stops and deletes the simulators, emulators, containers and servers whose owner it reads as a closed plan, a handed back ad hoc branch, or with `--mine` the task handing back, never one with no owner.
 - Detect the package manager from the lockfile and use it. Never introduce a competing lockfile.
 - Choose the model tier deliberately per task. Never silently downgrade to the cheapest tier for work that needs judgment.
-- Nothing written here carries a code comment, an em dash, an en dash, a hyphen used as a dash, or AI sounding copy. Use commas, colons, parentheses or a full stop.
+- Nothing written here carries a code comment, an em dash, an en dash, a hyphen used as a dash, or AI sounding copy. Use commas, colons, parentheses or a full stop. Unslop rule 13 has the exceptions for dashes.
 
 ## Project detection
 

@@ -2,6 +2,7 @@ import { describe, readSync } from "../read.ts";
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { added, clip, restored, RULE, skipPath, soleOffset, specFor } from "./comment-scan.ts";
+import { dashesAllowed, mostlyNonLatin } from "./dashes.ts";
 import type { RuleId } from "./guards.ts";
 import { recordBlock, type Blocked } from "./blocks.ts";
 import { scrubGitEnv } from "./git-env.ts";
@@ -62,15 +63,17 @@ function dashCheck(
     .replace(/`[^`\n]*`/g, "")
     .replace(new RegExp(`https?://\\S+`, "gu"), "");
 
+  const dashed = splitlines(stripped).flatMap((line, index) =>
+    /[\u2014\u2013]/.test(line) && !mostlyNonLatin(line) ? [{ line, number: index + 1 }] : [],
+  );
+
+  if (!dashed.length || dashesAllowed(env)) return undefined;
+
   const names: string[] = [];
-  if (stripped.includes("\u2014")) names.push("an em dash (U+2014)");
-  if (stripped.includes("\u2013")) names.push("an en dash (U+2013)");
-  if (!names.length) return undefined;
+  if (dashed.some(({ line }) => line.includes("\u2014"))) names.push("an em dash (U+2014)");
+  if (dashed.some(({ line }) => line.includes("\u2013"))) names.push("an en dash (U+2013)");
 
-  const lines = splitlines(stripped)
-    .flatMap((line, index) => (/[\u2014\u2013]/.test(line) ? [String(index + 1)] : []))
-    .slice(0, 5);
-
+  const lines = dashed.slice(0, 5).map(({ number }) => number);
   return `${basename(path)} contains ${names.join(" and ")} (line${lines.length > 1 ? "s" : ""} ${lines.join(", ")}).`;
 }
 

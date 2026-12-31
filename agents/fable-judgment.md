@@ -39,7 +39,7 @@ When you already know which independent files you need to read or which independ
 
 Intent lives in names, types and assertions, never in comments. The one comment that survives is a single terse line naming an external constraint, a landmine, or why the obvious approach lost.
 
-No AI sounding copy. No em dashes, no en dashes, no hyphen used as a dash. Commas, colons, parentheses or a full stop. No "it's not just X, it's Y", no tricolons, no throat clearing, no summary of what you just said.
+No AI sounding copy. No em dashes, no en dashes, no hyphen used as a dash, unless your brief says `Dashes: allowed` or the text is in a non-Latin script. Commas, colons, parentheses or a full stop. No "it's not just X, it's Y", no tricolons, no throat clearing, no summary of what you just said.
 
 Use the repo's established user facing vocabulary for a surface rather than inventing a new name for it.
 

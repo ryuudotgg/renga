@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { RuleId } from "./guards.ts";
 import { recordBlock, type Blocked } from "./blocks.ts";
+import { dashesAllowed, mostlyNonLatin } from "./dashes.ts";
 import { beat } from "./heartbeat.ts";
 import { object, sessionOf } from "./payload.ts";
 import { list, readState, statePath, treeFindings, writeState } from "./sweep.ts";
@@ -35,7 +36,15 @@ const LINE_SUFFIX = /(?::\p{Nd}+)+$|#L\p{Nd}+(?:-L\p{Nd}+)?$/u;
 
 type Finding = { rule: RuleId; text: string };
 
-function replyFindings(text: string): Finding[] {
+function dashed(prose: string): boolean {
+  return prose
+    .split("\n")
+    .some(
+      (line) => (/[\u2014\u2013]/u.test(line) || HYPHEN_DASH.test(line)) && !mostlyNonLatin(line),
+    );
+}
+
+function replyFindings(text: string, env: NodeJS.ProcessEnv): Finding[] {
   const bodies = [...text.matchAll(TEXT_BLOCK)].flatMap((match) => {
     const above = text.slice(0, match.index).trimEnd().split("\n").at(-1)!;
     return new RegExp(PR_URL, "u").test(above) ? [match[1]!] : [];
@@ -94,7 +103,7 @@ function replyFindings(text: string): Finding[] {
       "a backtick in a drafted reply. Write the draft as plain text.",
     );
 
-  if (prose.some((part) => /[\u2014\u2013]/u.test(part) || HYPHEN_DASH.test(part)))
+  if (prose.some(dashed) && !dashesAllowed(env))
     found(
       "reply-guard/dash",
       "a dash used as punctuation. Use a comma, a colon, parentheses or a full stop.",
@@ -134,6 +143,7 @@ export function verdict(payload: unknown, env: NodeJS.ProcessEnv): Blocked | und
 
   const reply = replyFindings(
     typeof data.last_assistant_message === "string" ? data.last_assistant_message : "",
+    env,
   );
 
   const { since, hits: tree } = treeFindings(
