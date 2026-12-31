@@ -1,30 +1,42 @@
 core:changelogs:
-  - content: "---\npackages:\n  \"@renga/cli\":\n    type: patch\n---\n\n### 🐛 A large file no longer stops sync\n\nPlan updates reach your other machines while a large file waits: the short sync after each verb and at session start sends them first and leaves file pieces over 190 KiB for `renga hub sync`. On a machine still waiting for a file, `renga hub sync` tells you to run it on the machine that has the file.\n\n### 🎨 The session brief says when sync is behind\n\nWhen something has waited more than a day to reach the hub, the session brief shows how much is waiting and since when, and Claude Code and Codex show you the same line.\n"
-    filename: 2026-12-24-quiet-sync-backlog.md
+  - content: "---\npackages:\n  \"@renga/cli\":\n    type: patch\n---\n\n### 🎨 Setup says which apps it can't find\n\nThe picker marks Codex, Claude Code or OpenCode as `not found` when the app isn't on the computer, and setup ends with an install link for each one you keep checked.\n"
+    filename: 2026-12-31-missing-apps.md
     v: 0.0.0
-  - content: "---\npackages:\n  \"@renga/cli\":\n    type: patch\n---\n\n### 🚨 The repository is now `ryuudotgg/renga`\n\nLinks and checkouts under `ryuudotgg/skills` keep working through GitHub's redirect, and an install on 2.0.0 or newer keeps updating with nothing to do. An install still on 1.x refuses to update until you run `git pull` and `./install.sh` in its checkout once.\n"
-    filename: 2026-12-30-repository-renamed.md
+  - content: "---\npackages:\n  \"@renga/cli\":\n    type: patch\n---\n\n### 🐛 Recall finds two-character Chinese, Japanese and Korean words\n\n`renga recall` finds a word of one or two characters inside a longer run of text, so `缓存` finds `清理缓存数据`. Thai, Lao, Khmer and Burmese work the same way, and short words in other scripts still match whole words only.\n"
+    filename: 2026-12-31-recall-short-words.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@renga/cli\":\n    type: patch\n---\n\n### 🐛 GitHub links on the docs site use the new name\n\nThe GitHub button and the source link on each docs page open `ryuudotgg/renga` directly instead of going through the redirect from the old name.\n"
+    filename: 2026-12-30-docs-github-links.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@renga/cli\":\n    type: patch\n---\n\n### 🎨 Setup starts with the apps you have\n\nOn a first install, the picker checks only the apps it finds, so pressing Enter no longer sets up ones that aren't there. If it finds none, all three start checked.\n"
+    filename: 2026-12-31-found-apps-checked.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@renga/cli\":\n    type: minor\n---\n\n### ✨ Allow dashes with `AGENT_DASHES`\n\nSet `AGENT_DASHES=allow` in `renga.conf` to turn off every dash check while the other writing checks stay on. It suits languages such as German, French and Spanish, where dashes are normal punctuation.\n\n### 🎨 Dashes pass in Russian, Chinese and other non-Latin scripts\n\nReplies and files keep their dashes on any line mostly written in a non-Latin script, with nothing to set up.\n"
+    filename: 2026-12-31-dashes-other-languages.md
     v: 0.0.0
 core:packages:
   - id: npm:renga
     updated: false
   - changelogIds:
-      - 2026-12-24-quiet-sync-backlog.md
-      - 2026-12-30-repository-renamed.md
+      - 2026-12-31-missing-apps.md
+      - 2026-12-31-recall-short-words.md
+      - 2026-12-30-docs-github-links.md
+      - 2026-12-31-found-apps-checked.md
+      - 2026-12-31-dashes-other-languages.md
     id: npm:@renga/cli
-    updated: true
-  - id: npm:@renga/core
-    updated: false
-  - id: npm:@renga/docs
-    updated: false
-  - id: npm:@renga/hub
     updated: true
   - id: npm:@renga/dashboard
     updated: true
+  - id: npm:@renga/core
+    updated: false
+  - id: npm:@renga/hub
+    updated: true
+  - id: npm:@renga/docs
+    updated: false
 npm:packages:
   - id: npm:renga
   - id: npm:@renga/cli
-  - id: npm:@renga/core
-  - id: npm:@renga/docs
-  - id: npm:@renga/hub
   - id: npm:@renga/dashboard
+  - id: npm:@renga/core
+  - id: npm:@renga/hub
+  - id: npm:@renga/docs

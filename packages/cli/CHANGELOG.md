@@ -1,3 +1,28 @@
+## 2.6.0
+
+*December 31, 2026*
+
+### ✨ New
+
+- **Allow dashes with `AGENT_DASHES`** ([#709](https://github.com/ryuudotgg/renga/pull/709))\
+  Set `AGENT_DASHES=allow` in `renga.conf` to turn off every dash check while the other writing checks stay on. It suits languages such as German, French and Spanish, where dashes are normal punctuation.
+
+### 🎨 Improved
+
+- **Setup says which apps it can't find** ([#707](https://github.com/ryuudotgg/renga/pull/707))\
+  The picker marks Codex, Claude Code or OpenCode as `not found` when the app isn't on the computer, and setup ends with an install link for each one you keep checked.
+- **Setup starts with the apps you have** ([#708](https://github.com/ryuudotgg/renga/pull/708))\
+  On a first install, the picker checks only the apps it finds, so pressing Enter no longer sets up ones that aren't there. If it finds none, all three start checked.
+- **Dashes pass in Russian, Chinese and other non-Latin scripts** ([#709](https://github.com/ryuudotgg/renga/pull/709))\
+  Replies and files keep their dashes on any line mostly written in a non-Latin script, with nothing to set up.
+
+### 🐛 Fixed
+
+- **Recall finds two-character Chinese, Japanese and Korean words** ([#710](https://github.com/ryuudotgg/renga/pull/710))\
+  `renga recall` finds a word of one or two characters inside a longer run of text, so `缓存` finds `清理缓存数据`. Thai, Lao, Khmer and Burmese work the same way, and short words in other scripts still match whole words only.
+- **GitHub links on the docs site use the new name** ([#705](https://github.com/ryuudotgg/renga/pull/705))\
+  The GitHub button and the source link on each docs page open `ryuudotgg/renga` directly instead of going through the redirect from the old name.
+
 ## 2.5.1
 
 *December 30, 2026*
