@@ -372,6 +372,18 @@ test("a short unspaced word joins word forms, fragments and short words", async 
     expect(refs((await recall(env, ...words)).lines)).toEqual(["301"]);
 });
 
+test("a short word with an accented letter keeps the whole word rules", async () => {
+  const { root, env } = await fixture();
+  entry(root, "301", "Revision of é猫 tags.");
+
+  expect((await recall(env, "É猫")).lines).toEqual([
+    "Demo\t301\tOutcome\t-\tRevision of [é猫] tags.\tDemo/301-entry.md",
+  ]);
+
+  for (const words of [["e猫"], ["É猫", "revisions"], ["evisio", "É猫"]])
+    expect(refs((await recall(env, ...words)).lines)).toEqual(["301"]);
+});
+
 test("a short unspaced word is found in a heading", async () => {
   const { root, env } = await fixture();
   entry(root, "301", "Session notes.", "用户登录流程");
