@@ -17,11 +17,31 @@ const LISTED = 50;
 
 const FUSION_K = 60;
 
+const PARTIAL_MINIMUM = 3;
+
+const UNSPACED =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+
+const SEARCHABLE = /[\p{L}\p{N}]/u;
+
+const EXCERPT = 64;
+
+const EXCERPT_LEAD = 16;
+
+// FTS5 scores nothing without a MATCH. This keeps bm25's order for one word: k1 1.2, b 0.75, mean entry 450.
+const LENGTH_NORM = 150;
+
+const OPEN = "\uFDD0";
+
+const CLOSE = "\uFDD1";
+
+const TEXT = "lower(slug || char(10) || section || char(10) || body)";
+
 type Index = { table: "recall" | "recall_trigram"; minimum: number; tokens: number };
 
 const INDEXES: readonly Index[] = [
   { table: "recall", minimum: 1, tokens: 12 },
-  { table: "recall_trigram", minimum: 3, tokens: 64 },
+  { table: "recall_trigram", minimum: PARTIAL_MINIMUM, tokens: 64 },
 ];
 
 type Request = { words: string[]; project?: string; limit: number; json: boolean };
@@ -94,10 +114,19 @@ function phrase(word: string): string {
   return `"${word.replaceAll('"', '""')}"`;
 }
 
+function isPiece(word: string): boolean {
+  return [...word].length < PARTIAL_MINIMUM && UNSPACED.test(word);
+}
+
+function holdsEvery(pieces: string): string {
+  return `NOT EXISTS (SELECT 1 FROM json_each(${pieces}) WHERE instr(${TEXT}, lower(value)) = 0)`;
+}
+
 function listed(
   store: Store,
   index: Index,
   words: string[],
+  pieces: string[],
   depth: number,
   project?: string,
 ): Listed[] {
@@ -109,10 +138,11 @@ function listed(
   return store.db
     .query(
       `SELECT rowid AS id, project, ref, slug, section, path, recorded,
-         snippet(${table}, 2, '[', ']', '...', ${tokens}) AS snippet,
+         snippet(${table}, 2, '${OPEN}', '${CLOSE}', '...', ${tokens}) AS snippet,
          (SELECT owner FROM recall_docs WHERE id = ${table}.rowid) AS owner
        FROM ${table} WHERE ${table} MATCH ?1 AND (?2 IS NULL OR project = ?2)
          AND (?3 IS NULL OR rowid IN (SELECT rowid FROM recall WHERE recall MATCH ?3))
+         AND ${holdsEvery("?5")}
        ORDER BY bm25(${table}), recorded DESC, project, ref, path, section, body LIMIT ?4`,
     )
     .all(
@@ -120,7 +150,55 @@ function listed(
       project ?? null,
       short.length === 0 ? null : short.map(phrase).join(" "),
       depth,
+      JSON.stringify(pieces),
     ) as Listed[];
+}
+
+function scanned(store: Store, pieces: string[], depth: number, project?: string): Listed[] {
+  const found = store.db
+    .query(
+      `SELECT rowid AS id, project, ref, slug, section, path, recorded, body AS snippet,
+         (SELECT owner FROM recall_docs WHERE id = recall.rowid) AS owner
+       FROM recall WHERE ${holdsEvery("?1")} AND (?2 IS NULL OR project = ?2)
+       ORDER BY (
+           SELECT sum((length(${TEXT}) - length(replace(${TEXT}, lower(value), ''))) / length(value))
+           FROM json_each(?1)
+         ) / (length(${TEXT}) + ${LENGTH_NORM}.0) DESC,
+         recorded DESC, project, ref, path, section, body LIMIT ?3`,
+    )
+    .all(JSON.stringify(pieces), project ?? null, depth) as Listed[];
+
+  const pattern = anyOf(pieces);
+  return found.map((entry) => ({ ...entry, snippet: excerpt(entry.snippet, pattern) }));
+}
+
+function anyOf(pieces: string[]): RegExp {
+  const longest = pieces.toSorted((left, right) => right.length - left.length);
+  return new RegExp(longest.map((piece) => RegExp.escape(piece)).join("|"), "giu");
+}
+
+function excerpt(body: string, pattern: RegExp): string {
+  const first = Math.max(body.search(pattern), 0);
+  const before = Array.from(body.slice(0, first));
+  const after = Array.from(body.slice(first));
+
+  const lead = before.slice(-EXCERPT_LEAD);
+  const rest = after.slice(0, EXCERPT - lead.length);
+  return [
+    lead.length < before.length ? "..." : "",
+    ...lead,
+    ...rest,
+    rest.length < after.length ? "..." : "",
+  ].join("");
+}
+
+function marked(snippet: string, pieces: string[]): string {
+  const inside = `${OPEN}([^${CLOSE}]*)${CLOSE}`;
+  const source = pieces.length === 0 ? inside : `${inside}|${anyOf(pieces).source}`;
+  return snippet.replace(
+    new RegExp(source, "giu"),
+    (match, matched?: string) => `[${matched ?? match}]`,
+  );
 }
 
 function compare(left: string, right: string): number {
@@ -158,16 +236,23 @@ export function searchRecall(
   const depth = Math.min(Math.max(LISTED, limit), Number.MAX_SAFE_INTEGER);
   if (recallBehind(store.db)) write(store, () => foldRecall(store.db));
 
+  const pieces = words.filter(isPiece);
+  const rest = words.filter((word) => !isPiece(word));
+  const scan = pieces.length > 0 && !rest.some((word) => SEARCHABLE.test(word));
+
   return store.db
     .transaction(() => {
       const world = { rows: projectedRows(store), issues: storedIssues(store) };
-      const fused = fuse(INDEXES.map((index) => listed(store, index, words, depth, project)));
-      return fused.map((hit) => ({
+      const lists = scan
+        ? [scanned(store, pieces, depth, project)]
+        : INDEXES.map((index) => listed(store, index, rest, pieces, depth, project));
+
+      return fuse(lists).map((hit) => ({
         project: hit.project,
         ref: hit.ref,
         section: hit.section,
         status: recallStatus({ ...hit, filing: filingOfOwner(hit.owner) }, world),
-        snippet: hit.snippet.replace(/\s+/g, " ").trim(),
+        snippet: marked(hit.snippet, pieces).replace(/\s+/g, " ").trim(),
         path: hit.path,
         recorded: hit.recorded,
         rank: hit.rank,
