@@ -77,9 +77,15 @@ function fixture(claude = true) {
   return { home, conf, agents, env };
 }
 
-function installApps(value: ReturnType<typeof fixture>) {
-  for (const name of ["codex", "claude", "opencode"])
+function installApps(value: ReturnType<typeof fixture>, names = ["codex", "claude", "opencode"]) {
+  for (const name of names)
     writeFileSync(join(value.home, "tools", name), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+}
+
+function hideSystemApps(value: ReturnType<typeof fixture>) {
+  const tools = join(value.home, "tools");
+  symlinkSync(Bun.which("git")!, join(tools, "git"));
+  value.env.PATH = tools;
 }
 
 function screen(stdout: string): string {
@@ -553,9 +559,7 @@ test.skipIf(desktopApps)(
   "PTY missing apps are marked and the chosen ones end with an install link",
   async () => {
     const value = fixture(false);
-    const tools = join(value.home, "tools");
-    symlinkSync(Bun.which("git")!, join(tools, "git"));
-    value.env.PATH = tools;
+    hideSystemApps(value);
 
     const running = terminal(value, []);
     running.answer("Which agents should get Renga?", "\u001b[B \r");
@@ -580,6 +584,27 @@ test.skipIf(desktopApps)(
 
     expect(again.code, again.stdout).toBe(0);
     expect(screen(again.stdout)).toContain("next Renga didn't find Codex.");
+  },
+  30_000,
+);
+
+test.skipIf(desktopApps)(
+  "PTY a first install starts with only the apps it found",
+  async () => {
+    const value = fixture(false);
+    hideSystemApps(value);
+    installApps(value, ["claude"]);
+
+    const running = terminal(value, []);
+    running.answer("Which agents should get Renga?", "\r");
+    const result = await running.result;
+    const output = screen(result.stdout);
+
+    expect(result.code, output).toBe(0);
+    expect(output).toContain("[ ] Codex (not found) [x] Claude Code [ ] OpenCode (not found)");
+    expect(output).not.toContain("Renga didn't find");
+    expect(readFileSync(value.conf, "utf8")).toContain("INSTALL_AGENTS=claude\n");
+    expect(existsSync(join(value.home, ".codex"))).toBe(false);
   },
   30_000,
 );
@@ -675,6 +700,7 @@ test("PTY setup refuses settings that changed while the picker was open", async 
 
 test("PTY empty setup cannot install and Esc leaves the home unchanged", async () => {
   const value = fixture(false);
+  installApps(value);
   const before = snapshot(value.home);
 
   const running = terminal(value, []);
