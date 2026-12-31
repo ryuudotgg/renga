@@ -635,7 +635,9 @@ export async function installVerb(args: readonly string[], ctx: Context): Promis
   if (mode === "guided") {
     const { promptAgents } = await import("./picker.ts");
     const detected = existing ? detectedAgents(hosts) : [];
-    const initial = saved ?? (detected.length ? detected : [...agentIds]);
+    const found = detected.length ? detected : agentIds.filter((id) => !missing.includes(id));
+    const initial = saved ?? (found.length ? found : [...agentIds]);
+
     selected = await promptAgents(hosts, initial, missing, env, before.mode, firstInstall, verbose);
     if (!selected) return 1;
   }
