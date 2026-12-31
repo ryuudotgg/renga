@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { agentIds, type Environment, type InstallAgent } from "./environment.ts";
 
@@ -24,6 +24,15 @@ function applicationFolders(home: string): string[] {
   return process.platform === "darwin" ? ["/Applications", join(home, "Applications")] : [];
 }
 
+// ChatGPT.app was chat only until July 2026. The app that now includes Codex kept Codex's bundle ID.
+function includesCodex(app: string): boolean {
+  try {
+    return readFileSync(join(app, "Contents/Info.plist"), "latin1").includes("com.openai.codex");
+  } catch {
+    return false;
+  }
+}
+
 export function missingAgents(
   env: Environment,
   variables: NodeJS.ProcessEnv,
@@ -41,7 +50,8 @@ export function missingAgents(
     const apps = folders.flatMap((folder) => bundles[id].map((name) => join(folder, name)));
     return (
       !commands[id].some((name) => Bun.which(name, { PATH })) &&
-      ![traces[id], ...apps].some((path) => existsSync(path))
+      !existsSync(traces[id]) &&
+      !apps.some(id === "codex" ? includesCodex : existsSync)
     );
   });
 }

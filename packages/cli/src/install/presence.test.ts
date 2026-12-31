@@ -20,9 +20,9 @@ function missing(variables: NodeJS.ProcessEnv = {}) {
   return missingAgents(environment(env), env, [join(home, "Applications")]);
 }
 
-function file(path: string) {
+function file(path: string, content = "com.openai.codex") {
   mkdirSync(dirname(join(home, path)), { recursive: true });
-  writeFileSync(join(home, path), "#!/bin/sh\n", { mode: 0o755 });
+  writeFileSync(join(home, path), content, { mode: 0o755 });
 }
 
 test("Renga's own files don't count as the app", () => {
@@ -31,6 +31,11 @@ test("Renga's own files don't count as the app", () => {
   file(".config/opencode/plugins/renga.ts");
 
   expect(missing()).toEqual(["codex", "claude", "opencode"]);
+});
+
+test("a chat only ChatGPT app doesn't count as Codex", () => {
+  file("Applications/ChatGPT.app/Contents/Info.plist", "com.openai.chat");
+  expect(missing()).toContain("codex");
 });
 
 test.each([

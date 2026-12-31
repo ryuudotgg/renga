@@ -553,6 +553,10 @@ test.skipIf(desktopApps)(
   "PTY missing apps are marked and the chosen ones end with an install link",
   async () => {
     const value = fixture(false);
+    const tools = join(value.home, "tools");
+    symlinkSync(Bun.which("git")!, join(tools, "git"));
+    value.env.PATH = tools;
+
     const running = terminal(value, []);
     running.answer("Which agents should get Renga?", "\u001b[B \r");
     const result = await running.result;
