@@ -61,6 +61,7 @@ import {
   parseAgents,
   savedAgents,
 } from "./targets.ts";
+import { downloads, missingAgents } from "./presence.ts";
 import { JOIN_USAGE } from "../areas/hub.ts";
 import { installUsage } from "../areas/install.ts";
 import { hubSetting } from "../hub/network.ts";
@@ -629,11 +630,13 @@ export async function installVerb(args: readonly string[], ctx: Context): Promis
   let selected = choices.agentsValue ? parseAgents(choices.agentsValue, "--agents") : saved;
   const existing = ownedLink(join(env.agents, "playbook"), env.agents);
   const firstInstall = !before.path && !existing;
+
+  const missing = mode === "guided" ? missingAgents(env, process.env) : [];
   if (mode === "guided") {
     const { promptAgents } = await import("./picker.ts");
     const detected = existing ? detectedAgents(hosts) : [];
     const initial = saved ?? (detected.length ? detected : [...agentIds]);
-    selected = await promptAgents(hosts, initial, env, before.mode, firstInstall, verbose);
+    selected = await promptAgents(hosts, initial, missing, env, before.mode, firstInstall, verbose);
     if (!selected) return 1;
   }
 
@@ -685,6 +688,12 @@ export async function installVerb(args: readonly string[], ctx: Context): Promis
     }
 
     if (outcome !== 0) return outcome;
+
+    for (const id of missing.filter(destinations.enabled))
+      pending.lines.push(
+        `${brief ? "" : "next   "}Renga didn't find ${hosts[id].name}. Install it first: ${downloads[id]}`,
+      );
+
     if (selected && !brief) {
       if (report.changed("claude"))
         pending.lines.push("next   Start a new Claude Code session to load Renga.");

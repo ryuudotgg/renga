@@ -48,6 +48,7 @@ const installerVariables = new Set([
   "RENGA_CONF",
   "RENGA_INSTALL_SHIPPED_TO",
   "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
 ]);
 
 export function installerEnvironment(

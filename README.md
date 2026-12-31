@@ -28,7 +28,7 @@ On macOS or Linux, run this in a terminal with Git and curl installed. Setup nee
 curl -fsSL https://renga.ryuu.gg/install | sh
 ```
 
-Codex, Claude Code and OpenCode start checked. Press **Enter** to install for all three. Use the arrow keys and **Space** to change the selection, **D** to see what changes and **Esc** to cancel.
+Codex, Claude Code and OpenCode start checked. Press **Enter** to install for all three. Use the arrow keys and **Space** to change the selection, **D** to see what changes and **Esc** to cancel. Setup marks any app it can't find as `not found`. If you keep one checked, setup ends with a link to install it.
 
 On a first install, setup shows the steps for the apps you chose.
 

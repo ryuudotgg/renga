@@ -77,6 +77,11 @@ function fixture(claude = true) {
   return { home, conf, agents, env };
 }
 
+function installApps(value: ReturnType<typeof fixture>) {
+  for (const name of ["codex", "claude", "opencode"])
+    writeFileSync(join(value.home, "tools", name), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+}
+
 function screen(stdout: string): string {
   return Bun.stripANSI(stdout).replaceAll(/[\s│]+/g, " ");
 }
@@ -489,6 +494,8 @@ test("PTY editing pins never substitutes a missing model, variant or automatic e
 
 test("PTY setup installs all three agents with Enter and leaves advanced settings off", async () => {
   const value = fixture(false);
+  installApps(value);
+
   const running = terminal(value, [], false, cli, 80);
   running.answer("Which agents should get Renga?", "d");
   running.answer("Add planning tools and remember your selection.", "\r");
@@ -538,6 +545,45 @@ test("PTY setup installs all three agents with Enter and leaves advanced setting
     expect(existsSync(join(value.home, path))).toBe(true);
 }, 30_000);
 
+const desktopApps = ["ChatGPT", "Codex", "Claude", "OpenCode"].some((name) =>
+  existsSync(`/Applications/${name}.app`),
+);
+
+test.skipIf(desktopApps)(
+  "PTY missing apps are marked and the chosen ones end with an install link",
+  async () => {
+    const value = fixture(false);
+    const tools = join(value.home, "tools");
+    symlinkSync(Bun.which("git")!, join(tools, "git"));
+    value.env.PATH = tools;
+
+    const running = terminal(value, []);
+    running.answer("Which agents should get Renga?", "\u001b[B \r");
+    const result = await running.result;
+    const output = screen(result.stdout);
+
+    expect(result.code, output).toBe(0);
+    expect(output).toContain(
+      "[x] Codex (not found) [x] Claude Code (not found) [x] OpenCode (not found)",
+    );
+
+    expect(output).toContain(
+      "Renga didn't find Codex. Install it first: https://developers.openai.com/codex/quickstart Renga didn't find OpenCode. Install it first: https://opencode.ai/download",
+    );
+
+    expect(output).not.toContain("didn't find Claude Code");
+    expect(output).not.toContain("Setup needs attention.");
+
+    const rerun = terminal(value, ["--verbose"]);
+    rerun.answer("Which agents should get Renga?", "\r");
+    const again = await rerun.result;
+
+    expect(again.code, again.stdout).toBe(0);
+    expect(screen(again.stdout)).toContain("next Renga didn't find Codex.");
+  },
+  30_000,
+);
+
 test("PTY an unreadable agent gets help instead of a success message or a settings dump", async () => {
   const value = fixture(false);
   const dir = join(value.home, ".codex");
@@ -573,6 +619,7 @@ test("PTY an unreadable agent gets help instead of a success message or a settin
 
 test("PTY Space changes the saved selection, never the personal settings", async () => {
   const value = fixture();
+  installApps(value);
   mkdirSync(dirname(value.conf));
   const settings = "DELIVERY=prs\nWITH=greptile\nAUTO_UPDATE=on\nARMS_ROSTER=codex\n";
   writeFileSync(value.conf, settings);
@@ -597,6 +644,7 @@ test("PTY Space changes the saved selection, never the personal settings", async
 
 test("PTY existing checkout without a saved list starts with the agents it found", async () => {
   const value = fixture();
+  installApps(value);
   expect((await terminal(value, [], true).result).code).toBe(0);
 
   const running = terminal(value, []);

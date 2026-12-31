@@ -8,6 +8,7 @@ import { installationTargets, type AgentTargets } from "./targets.ts";
 export async function promptAgents(
   targets: AgentTargets,
   initial: InstallAgent[],
+  missing: readonly InstallAgent[],
   env: Environment,
   mode: DeliveryMode,
   firstInstall: boolean,
@@ -62,7 +63,8 @@ export async function promptAgents(
       const rows = this.options.map(({ value, label }, index) => {
         const checked = selected.includes(value) ? "[x]" : "[ ]";
         const row = `${checked} ${label}`;
-        return index === this.cursor ? paint.cyan(`> ${row}`) : `  ${row}`;
+        const note = missing.includes(value) ? paint.dim(" (not found)") : "";
+        return `${index === this.cursor ? paint.cyan(`> ${row}`) : `  ${row}`}${note}`;
       });
 
       return [
